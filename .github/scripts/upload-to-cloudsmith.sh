@@ -11,7 +11,7 @@ else
     DISTRO_TAG=""
 fi
 
-ARTIFACTS=$(find "${WORKSPACE}/artifacts" -type f -not -name "*.orig.tar.gz*" -not -name "*.debian.tar.xz*" -not -name "*.dsc")
+ARTIFACTS=$(find "${WORKSPACE}/artifacts" -type f -not -name "*-dbgsym_*")
 
 while IFS="" read -r file; do
     filename=$(basename "${file}")
@@ -33,7 +33,7 @@ while IFS="" read -r file; do
     ext="${stable##*.}"
     stable="${stable%.${ext}}"
     # Check if a debian is publishing and add distro tag to differentiate kuiper vs debian builds
-    if [[ "${ext}" == "deb" ]]; then
+    if [[ "${ext}" == "deb" || "${ext}" == "dsc" ]]; then
         cloudsmith push deb --republish --no-wait-for-sync \
             "${CLOUDSMITH_ORG}/${CLOUDSMITH_REPO}/${DISTRIBUTION_NAME}" "${file}"
     else
