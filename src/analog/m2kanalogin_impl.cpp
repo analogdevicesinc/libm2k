@@ -738,9 +738,19 @@ double M2kAnalogInImpl::getVerticalOffset(ANALOG_IN_CHANNEL channel)
 	return m_adc_hw_vert_offset.at(channel);
 }
 
+/*
+ * The m2k-adc driver caches oversampling_ratio in software and reports 0 until it
+ * is first written, while rejecting 0 on write. The hardware register defaults to
+ * ratio 1, so report 1 to keep get/set symmetric (e.g. calibration save/restore).
+ */
+static int effectiveOversamplingRatio(int ratio)
+{
+	return ratio < 1 ? 1 : ratio;
+}
+
 int M2kAnalogInImpl::getOversamplingRatio()
 {
-	return m_m2k_adc->getLongValue("oversampling_ratio");
+	return effectiveOversamplingRatio(m_m2k_adc->getLongValue("oversampling_ratio"));
 }
 
 int M2kAnalogInImpl::getOversamplingRatio(unsigned int chn_idx)
@@ -748,7 +758,7 @@ int M2kAnalogInImpl::getOversamplingRatio(unsigned int chn_idx)
 	if (chn_idx >= getNbChannels()) {
 		THROW_M2K_EXCEPTION("M2kAnalogIn: no such channel", libm2k::EXC_OUT_OF_RANGE);
 	}
-	return m_m2k_adc->getLongValue(chn_idx, "oversampling_ratio");
+	return effectiveOversamplingRatio(m_m2k_adc->getLongValue(chn_idx, "oversampling_ratio"));
 }
 
 int M2kAnalogInImpl::setOversamplingRatio(int oversampling_ratio)
