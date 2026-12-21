@@ -6,9 +6,12 @@ WORKDIR=$(pwd)
 
 echo "::group::Installing common dependencies"
 echo "#### Installing brew packages"
-BREW_LIBIIO="doxygen libusb libxml2 ncurses cdk libserialport sphinx-doc pkg-config"
-BREW_LIBM2K="cmake doxygen libusb libxml2 swig curl python"
+BREW_LIBIIO="doxygen libusb libxml2 ncurses cdk libserialport pkg-config"
+BREW_LIBM2K="cmake doxygen libusb libxml2 swig curl"
 PACKAGES="$BREW_LIBIIO $BREW_LIBM2K"
+# Intel runners have no Homebrew bottles: avoid source-rebuilding upgrades
+export HOMEBREW_NO_AUTO_UPDATE=1
+export HOMEBREW_NO_INSTALL_UPGRADE=1
 brew install --display-times $PACKAGES
 
 echo "#### Installing pip packages"
